@@ -1,4 +1,4 @@
-# 客製化驗證模組 (Customized Validation Module)
+# Excel 範本客製驗證 (Customized Validation Module)
 
 [![Java 17](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.2-brightgreen.svg)](https://spring.io/projects/spring-boot)
@@ -6,8 +6,8 @@
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0%20(SpringDoc)-green.svg)](http://localhost:8080/swagger-ui.html)
 [![Build Status](https://img.shields.io/badge/Build-Passing%20(81%2F81%20Tests)-success.svg)](#四快速開始-quick-start)
 
-`customized-validation-module` 是一個專為企業級應用設計的**通用 Excel 宣告式資料驗證與防腐中介模組**。  
-它將「**外部多變的 Excel 格式（中文頁籤與欄位標題）**」與「**高頻異動的商業檢核規則**」全面抽離至資料庫與 SpEL 規則引擎，讓業務端只需透過單一 `@CustomValidate` 註解，即可同時防護 **Web REST 上傳**與 **MinIO / S3 / 本機批次串流**。
+**Excel 範本客製驗證**（`customized-validation-module`）是一個基於 Spring Boot 3 與六角形架構的**宣告式 Excel 範本資料驗證與雙層防腐模組**。  
+它將「**外部多變的 Excel 範本結構（中文工作表頁籤與欄位標題）**」與「**高頻異動的客製檢核規則**」全面外移至資料庫與 SpEL 規則引擎，讓業務端只需透過單一 `@CustomValidate` 註解，即可零侵入防護 **Web REST 上傳**與 **MinIO / S3 / 本機批次串流**。
 
 > **快速導覽**：[核心能力](#一核心能力一覽) · [架構與資料流](#二架構與資料流設計) · [適用場景](#三典型應用場景) · [快速開始](#四快速開始-quick-start) · [接入範例](#五最小接入範例) · [完整文件中心](./doc/README.md)
 

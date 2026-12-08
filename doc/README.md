@@ -1,4 +1,4 @@
-# 客製化驗證模組設計文件中心 (Design Documentation Index)
+# Excel 範本客製驗證 — 設計文件中心 (Design Documentation Index)
 
 本目錄（`doc/`）統一收錄 `customized-validation-module` 的所有架構設計、核心引擎規格、業務實作指南與架構演進紀錄，並依文件性質分為三個子目錄管理：
 
