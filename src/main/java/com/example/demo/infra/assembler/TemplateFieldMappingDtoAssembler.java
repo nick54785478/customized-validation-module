@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
 import com.example.demo.application.shared.command.CreateTemplateFieldMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateFieldMappingCommand;
 import com.example.demo.application.shared.vo.YesNo;

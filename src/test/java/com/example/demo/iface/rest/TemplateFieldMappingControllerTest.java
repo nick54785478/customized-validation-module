@@ -20,8 +20,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
-import com.example.demo.application.dto.TemplateFieldMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingSearchedResult;
 import com.example.demo.application.exception.ValidationException;
 import com.example.demo.application.port.in.CreateTemplateFieldMappingUseCase;
 import com.example.demo.application.port.in.DeleteTemplateFieldMappingUseCase;

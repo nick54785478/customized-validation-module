@@ -6,8 +6,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
-import com.example.demo.application.dto.TemplateFieldMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingSearchedResult;
 import com.example.demo.application.exception.ValidationException;
 import com.example.demo.application.port.in.CreateTemplateFieldMappingUseCase;
 import com.example.demo.application.port.in.DeleteTemplateFieldMappingUseCase;

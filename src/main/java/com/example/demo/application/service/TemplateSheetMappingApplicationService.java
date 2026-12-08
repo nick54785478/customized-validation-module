@@ -6,8 +6,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
-import com.example.demo.application.dto.TemplateSheetMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingSearchedResult;
 import com.example.demo.application.exception.ValidationException;
 import com.example.demo.application.port.in.CreateTemplateSheetMappingUseCase;
 import com.example.demo.application.port.in.DeleteTemplateSheetMappingUseCase;

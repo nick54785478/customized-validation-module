@@ -17,8 +17,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
-import com.example.demo.application.dto.TemplateFieldMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingSearchedResult;
 import com.example.demo.application.exception.ValidationException;
 import com.example.demo.application.port.out.TemplateFieldMappingRepositoryPort;
 import com.example.demo.application.shared.command.CreateTemplateFieldMappingCommand;

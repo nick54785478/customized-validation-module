@@ -5,8 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
-import com.example.demo.application.dto.TemplateFieldMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingSearchedResult;
 import com.example.demo.application.shared.command.CreateTemplateFieldMappingCommand;
 import com.example.demo.application.shared.command.DeleteTemplateFieldMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateFieldMappingCommand;

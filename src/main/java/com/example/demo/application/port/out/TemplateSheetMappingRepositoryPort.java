@@ -3,7 +3,7 @@ package com.example.demo.application.port.out;
 import java.util.List;
 import java.util.Optional;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
 import com.example.demo.application.shared.command.CreateTemplateSheetMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateSheetMappingCommand;
 import com.example.demo.application.shared.query.SearchTemplateSheetMappingQuery;

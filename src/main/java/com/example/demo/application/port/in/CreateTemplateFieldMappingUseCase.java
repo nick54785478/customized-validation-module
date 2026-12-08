@@ -1,6 +1,6 @@
 package com.example.demo.application.port.in;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
 import com.example.demo.application.shared.command.CreateTemplateFieldMappingCommand;
 
 /**

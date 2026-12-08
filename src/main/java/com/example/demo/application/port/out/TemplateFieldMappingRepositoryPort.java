@@ -3,7 +3,7 @@ package com.example.demo.application.port.out;
 import java.util.List;
 import java.util.Optional;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
 import com.example.demo.application.shared.command.CreateTemplateFieldMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateFieldMappingCommand;
 import com.example.demo.application.shared.query.SearchTemplateFieldMappingQuery;

@@ -5,8 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
-import com.example.demo.application.dto.TemplateSheetMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingSearchedResult;
 import com.example.demo.application.shared.command.CreateTemplateSheetMappingCommand;
 import com.example.demo.application.shared.command.DeleteTemplateSheetMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateSheetMappingCommand;

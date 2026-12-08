@@ -1,6 +1,6 @@
 package com.example.demo.application.port.in;
 
-import com.example.demo.application.dto.TemplateSheetMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingSearchedResult;
 import com.example.demo.application.shared.query.SearchTemplateSheetMappingQuery;
 
 /**

@@ -8,7 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
 import com.example.demo.application.port.out.TemplateFieldMappingRepositoryPort;
 import com.example.demo.application.shared.command.CreateTemplateFieldMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateFieldMappingCommand;

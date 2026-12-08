@@ -1,4 +1,4 @@
-package com.example.demo.application.dto;
+package com.example.demo.application.shared.dto;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

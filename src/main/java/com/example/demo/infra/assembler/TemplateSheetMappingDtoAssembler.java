@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
 import com.example.demo.application.shared.command.CreateTemplateSheetMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateSheetMappingCommand;
 import com.example.demo.application.shared.vo.YesNo;

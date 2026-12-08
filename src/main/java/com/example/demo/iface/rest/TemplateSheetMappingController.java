@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
-import com.example.demo.application.dto.TemplateSheetMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingSearchedResult;
 import com.example.demo.application.port.in.CreateTemplateSheetMappingUseCase;
 import com.example.demo.application.port.in.DeleteTemplateSheetMappingUseCase;
 import com.example.demo.application.port.in.GetTemplateSheetMappingUseCase;

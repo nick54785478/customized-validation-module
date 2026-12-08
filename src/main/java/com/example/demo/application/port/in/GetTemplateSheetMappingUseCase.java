@@ -1,6 +1,6 @@
 package com.example.demo.application.port.in;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
 import com.example.demo.application.shared.query.GetTemplateSheetMappingQuery;
 
 /**

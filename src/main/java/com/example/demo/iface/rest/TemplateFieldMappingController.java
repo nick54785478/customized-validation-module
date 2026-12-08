@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.demo.application.dto.TemplateFieldMappingGottenResult;
-import com.example.demo.application.dto.TemplateFieldMappingSearchedResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateFieldMappingSearchedResult;
 import com.example.demo.application.port.in.CreateTemplateFieldMappingUseCase;
 import com.example.demo.application.port.in.DeleteTemplateFieldMappingUseCase;
 import com.example.demo.application.port.in.GetTemplateFieldMappingUseCase;

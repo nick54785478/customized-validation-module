@@ -8,7 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.dto.TemplateSheetMappingGottenResult;
+import com.example.demo.application.shared.dto.TemplateSheetMappingGottenResult;
 import com.example.demo.application.port.out.TemplateSheetMappingRepositoryPort;
 import com.example.demo.application.shared.command.CreateTemplateSheetMappingCommand;
 import com.example.demo.application.shared.command.UpdateTemplateSheetMappingCommand;
