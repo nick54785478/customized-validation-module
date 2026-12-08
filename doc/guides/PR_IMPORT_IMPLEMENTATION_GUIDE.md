@@ -3,7 +3,7 @@
 > **文件版本**：v1.0.0 (正式發布版)  
 > **更新日期**：2026-10-28  
 > **適用範本**：`PR_IMPORT` (Purchase Requisition Batch Import)  
-> **依循架構規範**：[AGENTS.md](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/.agents/AGENTS.md) (DDD / Clean Architecture / 雙層防腐層 / SpEL 驗證核心)
+> **依循架構規範**：[AGENTS.md](../../.agents/AGENTS.md) (DDD / Clean Architecture / 雙層防腐層 / SpEL 驗證核心)
 
 ---
 
@@ -28,47 +28,47 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client_Layer [表現層 / Client]
-        A["業務上傳 Excel 檔案<br>工作表: 【請購明細清單】<br>中文標題: 物料料號, 物料品名, 規格型號, 需求數量, 預算單價, 成本中心, 需求交期"]
+    subgraph Client_Layer ["表現層 / Client"]
+        A["業務上傳 Excel 檔案\n工作表: 【請購明細清單】\n中文標題: 物料料號, 物料品名, 規格型號, 需求數量, 預算單價, 成本中心, 需求交期"]
     end
 
-    subgraph Infrastructure_Adapter [基礎設施適配器 / ExcelValidatorAdapter]
-        B["ExcelUtil.readAllSheets(InputStream)<br>解構為原始多工作表 Map 矩陣"]
-        
-        subgraph Level_1_ACL [Level 1 ACL: 工作表防腐層 (TemplateSheetNormalizer)]
-            C1{"核對必備工作表<br>(isRequired == Y)"}
-            C2["頁籤名稱正規化:<br>「請購明細清單」 ➔ PR_ITEM"]
+    subgraph Infrastructure_Adapter ["基礎設施適配器 / ExcelValidatorAdapter"]
+        B["ExcelUtil.readAllSheets(InputStream)\n解構為原始多工作表 Map 矩陣"]
+
+        subgraph Level_1_ACL ["Level 1 ACL: 工作表防腐層 (TemplateSheetNormalizer)"]
+            C1{"核對必備工作表\n(isRequired == Y)"}
+            C2["頁籤名稱正規化:\n「請購明細清單」 -> PR_ITEM"]
         end
-        
-        subgraph Level_2_ACL [Level 2 ACL: 欄位標題防腐層 (TemplateHeaderNormalizer)]
-            D1{"核對必備欄位標題<br>(isRequired == Y)"}
-            D2["標題代碼正規化:<br>中文標題 ➔ 內部 CamelCase 屬性代碼<br>(物料料號 ➔ itemNo, 需求數量 ➔ quantity...)"]
+
+        subgraph Level_2_ACL ["Level 2 ACL: 欄位標題防腐層 (TemplateHeaderNormalizer)"]
+            D1{"核對必備欄位標題\n(isRequired == Y)"}
+            D2["標題代碼正規化:\n中文標題 -> 內部 CamelCase 屬性代碼\n(物料料號 -> itemNo, 需求數量 -> quantity...)"]
         end
     end
 
-    subgraph Infrastructure_CV_Engine [客製驗證核心 / CustomValidator]
-        E["ContextRoot 上下文組裝<br>綁定 normalizedExcelData 與 sheetDisplayNameMap"]
+    subgraph Infrastructure_CV_Engine ["客製驗證核心 / CustomValidator"]
+        E["ContextRoot 上下文組裝\n綁定 normalizedExcelData 與 sheetDisplayNameMap"]
         F1["SpEL 變數注入: #validCostCenters 清單"]
         F2["SpEL 整表檢核: #validateDuplicate(#sheet, 'itemNo')"]
         F3["SpEL 逐列檢核: 必填、正整數、正數單價、日期正則、成本中心存在性"]
     end
 
-    subgraph Exit_Status [出口狀態]
-        G1["【校驗失敗】<br>統一拋出 ExcelValidationException<br>由 GlobalExceptionHandler 轉為 HTTP 422 JSON"]
-        G2["【校驗成功】<br>產出乾淨之標準結構化資料<br>下游一鍵轉換為 PR 業務 DTO / 草稿單"]
+    subgraph Exit_Status ["出口狀態"]
+        G1["【校驗失敗】\n統一拋出 ExcelValidationException\n由 GlobalExceptionHandler 轉為 HTTP 422 JSON"]
+        G2["【校驗成功】\n產出乾淨之標準結構化資料\n下游一鍵轉換為 PR 業務 DTO / 草稿單"]
     end
 
     A --> B
     B --> C1
-    C1 -- "缺漏必備工作表" --> G1
-    C1 -- "通過" --> C2
+    C1 -->|"缺漏必備工作表"| G1
+    C1 -->|"通過"| C2
     C2 --> D1
-    D1 -- "缺漏必備欄位標題" --> G1
-    D1 -- "通過" --> D2
+    D1 -->|"缺漏必備欄位標題"| G1
+    D1 -->|"通過"| D2
     D2 --> E
     E --> F1 --> F2 --> F3
-    F3 -- "存在資料違規" --> G1
-    F3 -- "全數合規" --> G2
+    F3 -->|"存在資料違規"| G1
+    F3 -->|"全數合規"| G2
 ```
 
 ---
@@ -131,7 +131,7 @@ flowchart TD
 
 ### 4.2 SpEL 核心語法與變數對照表
 
-檢核引擎（[CustomValidator](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/validator/CustomValidator.java)）在初始化評估上下文（`StandardEvaluationContext`）時，已預先注入以下上下文變數，並透過 Java 反射機制自動將 [ValidationUtil.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/util/ValidationUtil.java) 與 [VariableUtil.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/util/VariableUtil.java) 的所有靜態方法註冊為 SpEL 全域函式。
+檢核引擎（[CustomValidator](../../src/main/java/com/example/demo/infra/cv/validator/CustomValidator.java)）在初始化評估上下文（`StandardEvaluationContext`）時，已預先注入以下上下文變數，並透過 Java 反射機制自動將 [ValidationUtil.java](../../src/main/java/com/example/demo/infra/util/ValidationUtil.java) 與 [VariableUtil.java](../../src/main/java/com/example/demo/infra/util/VariableUtil.java) 的所有靜態方法註冊為 SpEL 全域函式。
 
 #### 1. 上下文環境變數 (Context Variables)
 
@@ -145,7 +145,7 @@ flowchart TD
 
 #### 2. ValidationUtil 內建資料校驗函式庫 (自動反射註冊)
 
-由 [ValidationUtil.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/util/ValidationUtil.java) 提供，專注於欄位值格式、邊界、包含性與重複性校驗：
+由 [ValidationUtil.java](../../src/main/java/com/example/demo/infra/util/ValidationUtil.java) 提供，專注於欄位值格式、邊界、包含性與重複性校驗：
 
 | SpEL 調用函式 | 傳參規格 | 說明與典型使用情境 |
 | :--- | :--- | :--- |
@@ -158,7 +158,7 @@ flowchart TD
 
 #### 3. VariableUtil 動態集合運算與投影工具庫 (自動反射註冊)
 
-由 [VariableUtil.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/util/VariableUtil.java) 提供，專注於將工作表在記憶體中投影轉換為各類資料結構，支援跨表關聯與複雜條件集合運算：
+由 [VariableUtil.java](../../src/main/java/com/example/demo/infra/util/VariableUtil.java) 提供，專注於將工作表在記憶體中投影轉換為各類資料結構，支援跨表關聯與複雜條件集合運算：
 
 | SpEL 調用函式 | 傳參規格 | 說明與典型使用情境 |
 | :--- | :--- | :--- |
@@ -216,15 +216,15 @@ public class UploadPrApplicationService {
 * **HTTP Method**：`POST`
 * **Request URL**：`/api/v1/upload` (例如 `http://localhost:8080/api/v1/upload`)
 * **Content-Type**：`multipart/form-data`
-* **宣告式驗證註解**：[`@CustomValidate(templateName = "#resource.name")`](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/annotation/CustomValidate.java)
-* **Controller**：[UploadController](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/UploadController.java)
-* **驗證攔截切面**：[CustomValidationAspect](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/aspect/CustomValidationAspect.java)
+* **宣告式驗證註解**：[`@CustomValidate(templateName = "#resource.name")`](../../src/main/java/com/example/demo/application/annotation/CustomValidate.java)
+* **Controller**：[UploadController](../../src/main/java/com/example/demo/iface/rest/UploadController.java)
+* **驗證攔截切面**：[CustomValidationAspect](../../src/main/java/com/example/demo/iface/aspect/CustomValidationAspect.java)
 
 #### 2. Request Data 參數結構 (Multipart Form-Data)
 
 | 參數鍵名 (`Key`) | 參數型態 | 內容型別 (`Content-Type`) | 是否必填 | 說明與範例值 |
 | :--- | :--- | :--- | :---: | :--- |
-| **`resource`** | JSON 文字區塊 | `application/json` | **是** | 範本中繼資訊，映射至 [UploadTemplateResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/in/UploadTemplateResource.java) |
+| **`resource`** | JSON 文字區塊 | `application/json` | **是** | 範本中繼資訊，映射至 [UploadTemplateResource](../../src/main/java/com/example/demo/iface/resource/in/UploadTemplateResource.java) |
 | **`file`** | 二進位檔案 | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` | **是** | 待檢核之 Excel 檔案（如 `PR_IMPORT.xlsx`） |
 
 ##### `resource` 參數 JSON 結構明細：
@@ -260,11 +260,11 @@ curl -X POST "http://localhost:8080/api/v1/upload" \
     "filePath": "/TEMPLATE/PR_IMPORT",
     "fileName": "PR_IMPORT.xlsx"
   };type=application/json' \
-  -F "file=@d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/resources/templates/PR_IMPORT.xlsx"
+  -F "file=@./src/main/resources/templates/PR_IMPORT.xlsx"
 ```
 
 ##### (2) Postman 設定步驟
-參照專案根目錄之 [customized_validation-demo.postman_collection.json](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/customized_validation-demo.postman_collection.json)：
+參照專案根目錄之 [customized_validation-demo.postman_collection.json](../../customized_validation-demo.postman_collection.json)：
 1. 設定 Request Method 為 **`POST`**，URL 為 `http://localhost:8080/api/v1/upload`。
 2. 切換至 **Body** 標籤，選擇 **`form-data`** 模式。
 3. 新增欄位 1：
@@ -345,7 +345,7 @@ const uploadPrExcel = async (fileBlob) => {
 ```
 
 ##### (2) HTTP 422 Unprocessable Entity（Excel 商業規則檢核未通過）
-當上傳之 Excel 試算表內容存在違規時，由全域例外處理器攔截並回傳標準之 [BaseExceptionsResponse](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/out/BaseExceptionsResponse.java)：
+當上傳之 Excel 試算表內容存在違規時，由全域例外處理器攔截並回傳標準之 [BaseExceptionsResponse](../../src/main/java/com/example/demo/iface/resource/out/BaseExceptionsResponse.java)：
 ```json
 {
   "code": "VALIDATE_FAILED",
@@ -384,26 +384,26 @@ const uploadPrExcel = async (fileBlob) => {
 
 #### 5. 批次檔案與物件儲存串流處理適配器 (Batch File & Stream Processor with @CustomValidate)
 
-除了 REST API 之外，六角形架構支援非 HTTP 管道的批次處理（如自 MinIO / S3 物件儲存拉取串流、SFTP 檔案或批次任務）。系統透過抽象介面 [BatchFileProcessor](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/schedule/processor/BatchFileProcessor.java) 與具體實作 [PrImportFileProcessor](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/schedule/processor/PrImportFileProcessor.java)，提供高度彈性且支援二進位串流的宣告式檢核架構：
+除了 REST API 之外，六角形架構支援非 HTTP 管道的批次處理（如自 MinIO / S3 物件儲存拉取串流、SFTP 檔案或批次任務）。系統透過抽象介面 [BatchFileProcessor](../../src/main/java/com/example/demo/iface/schedule/processor/BatchFileProcessor.java) 與具體實作 [PrImportFileProcessor](../../src/main/java/com/example/demo/iface/schedule/processor/PrImportFileProcessor.java)，提供高度彈性且支援二進位串流的宣告式檢核架構：
 
 * **核心抽象與處理器實作**：
-  * **抽象合約 [BatchFileProcessor](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/schedule/processor/BatchFileProcessor.java)**：定義 `getTemplateName()`、`supports(File)`，並在介面方法宣告式掛載檢核合約：
+  * **抽象合約 [BatchFileProcessor](../../src/main/java/com/example/demo/iface/schedule/processor/BatchFileProcessor.java)**：定義 `getTemplateName()`、`supports(File)`，並在介面方法宣告式掛載檢核合約：
     * `void processFile(File excelFile)`：支援實體檔案路徑處理。
     * `void processStream(InputStream inputStream)`：支援 MinIO / S3 物件儲存直接讀取之輸入串流，免除落地硬碟暫存之 I/O 負擔。
-  * **請購匯入適配器 [PrImportFileProcessor](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/schedule/processor/PrImportFileProcessor.java)**：實作 `BatchFileProcessor`，專注於組裝請購命令並調用核心應用層 [UploadCommandService](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/service/UploadCommandService.java)。
+  * **請購匯入適配器 [PrImportFileProcessor](../../src/main/java/com/example/demo/iface/schedule/processor/PrImportFileProcessor.java)**：實作 `BatchFileProcessor`，專注於組裝請購命令並調用核心應用層 [UploadCommandService](../../src/main/java/com/example/demo/application/service/UploadCommandService.java)。
 
 * **MinIO / S3 串流與檔案處理流程**：
   1. **獲取串流或檔案**：外部排程或事件監聽器自 MinIO (`minioClient.getObject(...)`) 或檔案系統取得 Excel 資料。
   2. **宣告式校驗**：呼叫 `processor.processStream(inputStream)` 或 `processor.processFile(file)`。
-  3. **AOP 動態攔截**：[CustomValidationAspect](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/aspect/CustomValidationAspect.java) 自動提取傳入之串流或檔案，調用 [ValidateExcelUseCase](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/port/in/ValidateExcelUseCase.java) 進行校驗。
+  3. **AOP 動態攔截**：[CustomValidationAspect](../../src/main/java/com/example/demo/iface/aspect/CustomValidationAspect.java) 自動提取傳入之串流或檔案，調用 [ValidateExcelUseCase](../../src/main/java/com/example/demo/application/port/in/ValidateExcelUseCase.java) 進行校驗。
   4. **錯誤攔截**：若檢核不通過，切面拋出 `ExcelValidationException`，阻擋核心應用層入庫。
-  5. **入庫執行**：檢核通過後，自動將可重讀之串流傳遞至應用層 [UploadCommandService](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/service/UploadCommandService.java)，達成純淨架構。
+  5. **入庫執行**：檢核通過後，自動將可重讀之串流傳遞至應用層 [UploadCommandService](../../src/main/java/com/example/demo/application/service/UploadCommandService.java)，達成純淨架構。
 
 ---
 
 ## 六、 第四部分：端到端測試案例與錯誤呈現 (Verification & Error Samples)
 
-實體測試檔案已放置於：[src/main/resources/templates/PR_IMPORT.xlsx](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/resources/templates/PR_IMPORT.xlsx)。
+實體測試檔案已放置於：[src/main/resources/templates/PR_IMPORT.xlsx](../../src/main/resources/templates/PR_IMPORT.xlsx)。
 
 ### 6.1 測試檔案範例內容
 
@@ -420,7 +420,7 @@ const uploadPrExcel = async (fileBlob) => {
 
 ### 6.2 檢核失敗時 API 回傳之 JSON 結構
 
-當表現層（如 `POST /api/v1/upload`）遭遇檢核失敗時，由 [GlobalExceptionHandler](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/advice/GlobalExceptionHandler.java) 統一攔截並轉譯為標準 HTTP 422 結構：
+當表現層（如 `POST /api/v1/upload`）遭遇檢核失敗時，由 [GlobalExceptionHandler](../../src/main/java/com/example/demo/iface/advice/GlobalExceptionHandler.java) 統一攔截並轉譯為標準 HTTP 422 結構：
 
 ```json
 {
@@ -445,4 +445,4 @@ const uploadPrExcel = async (fileBlob) => {
 2. **非必填欄位的空值安全**：
    - 對於非必填欄位（未設定 `ENFORCE_ROW_VALIDATION`），當儲存格為空或空白時，引擎會自動跳過運算，避免觸發誤報。
 3. **持續整合與測試保護**：
-   - 本規格已落實於 [PrImportValidateTest.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/service/PrImportValidateTest.java)，所有規則與情境均有單元測試防護（`BUILD SUCCESS`），確保後續系統演進時商業規則不被破壞。
+   - 本規格已落實於 [PrImportValidateTest.java](../../src/test/java/com/example/demo/service/PrImportValidateTest.java)，所有規則與情境均有單元測試防護（`BUILD SUCCESS`），確保後續系統演進時商業規則不被破壞。

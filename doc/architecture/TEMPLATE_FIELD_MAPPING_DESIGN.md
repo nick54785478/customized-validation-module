@@ -3,7 +3,7 @@
 > **文件版本**：v2.0.0 (正式發布版)  
 > **更新日期**：2026-10-27  
 > **狀態**：已落地實作 / 測試全數通過 (Implemented & Verified)  
-> **架構規範遵循**：[AGENTS.md](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/.agents/AGENTS.md) (Clean Architecture / 六角形架構 / DDD / Anti-Corruption Layer)
+> **架構規範遵循**：[AGENTS.md](../../.agents/AGENTS.md) (Clean Architecture / 六角形架構 / DDD / Anti-Corruption Layer)
 
 ---
 
@@ -25,10 +25,10 @@
 ### 1.2 雙層防腐層 (Two-Tier ACL) 設計目標
 為了解決上述痛點，本模組於基礎設施客製驗證核心（`infra.cv.normalizer`）中引入**雙層防腐層機制 (Two-Tier Anti-Corruption Layer)**：
 - **Level 1：工作表層級防腐 (Sheet-Level ACL)**：
-  - 由 [TemplateSheetNormalizer](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java) 與 `template_sheet_mapping` 負責。
+  - 由 [TemplateSheetNormalizer](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java) 與 `template_sheet_mapping` 負責。
   - 將外部頁籤名稱（如「使用者名單」）正規化為內部統一工作表代碼（如 `USER`），並在前置階段校驗必要工作表是否存在。
 - **Level 2：標題/欄位層級防腐 (Header/Field-Level ACL)**：
-  - 由 [TemplateHeaderNormalizer](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java) 與 `template_field_mapping` 負責。
+  - 由 [TemplateHeaderNormalizer](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java) 與 `template_field_mapping` 負責。
   - 將外部欄位標題（如「身分證字號」）正規化為內部屬性代碼（如 `NATION_ID` 或 `nationId`），並在前置階段校驗必要標題是否缺漏。
 - **雙重別名相容機制 (Dual-Lookup Compatibility)**：
   - 字典同時註冊中文顯示名稱 (`displayName`) 與內部代碼 (`sheetCode` / `fieldCode`) 及其大小寫變體，使用者無論上傳中文版或英文技術代碼版 Excel 均能無縫支援。
@@ -45,12 +45,12 @@
 
 | 架構分層 | 具體套件路徑 (Package) | 代表元件與職責說明 |
 | :--- | :--- | :--- |
-| **基礎設施持久化實體**<br>*(Persistence Entity)* | `com.example.demo.infra.persistence.entity` | <ul><li>[TemplateSheetMapping](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/TemplateSheetMapping.java)：工作表對映持久化實體</li><li>[TemplateFieldMapping](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/TemplateFieldMapping.java)：欄位對映持久化實體</li><li>[ValidationPolicy](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/ValidationPolicy.java)：驗證規則策略實體</li></ul> |
-| **基礎設施持久化倉儲**<br>*(Persistence Repository)* | `com.example.demo.infra.persistence.repository` | <ul><li>[TemplateSheetMappingRepository](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/repository/TemplateSheetMappingRepository.java)：工作表對映 Spring Data JPA 倉儲</li><li>[TemplateFieldMappingRepository](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/repository/TemplateFieldMappingRepository.java)：欄位對映 Spring Data JPA 倉儲</li></ul> |
-| **客製驗證核心防腐層**<br>*(CV Normalizer Engine)* | `com.example.demo.infra.cv.normalizer` | <ul><li>[TemplateSheetNormalizer](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java)：Level 1 工作表防呆校驗與名稱正規化器</li><li>[TemplateHeaderNormalizer](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java)：Level 2 標題防呆校驗與屬性鍵值正規化器</li></ul> |
-| **基礎設施通用工具**<br>*(Infrastructure Util)* | `com.example.demo.infra.util` | <ul><li>[ExcelUtil](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/util/ExcelUtil.java)：提供 `readAllSheets(InputStream)` 動態載入所有工作表</li></ul> |
-| **基礎設施輸出適配器**<br>*(Outbound Adapter)* | `com.example.demo.infra.adapter` | <ul><li>[ExcelValidatorAdapter](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/adapter/ExcelValidatorAdapter.java)：實作 `ExcelValidatorPort`，協調整合雙層防腐管道與驗證核心</li></ul> |
-| **應用層例外與值物件**<br>*(Application Exception & VO)* | `com.example.demo.application` | <ul><li>[ExcelValidationException](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/exception/ExcelValidationException.java)：結構化驗證例外</li><li>[ValidationError](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/shared/vo/ValidationError.java)：Java 17 record 不可變錯誤快照</li></ul> |
+| **基礎設施持久化實體**<br>*(Persistence Entity)* | `com.example.demo.infra.persistence.entity` | <ul><li>[TemplateSheetMapping](../../src/main/java/com/example/demo/infra/persistence/entity/TemplateSheetMapping.java)：工作表對映持久化實體</li><li>[TemplateFieldMapping](../../src/main/java/com/example/demo/infra/persistence/entity/TemplateFieldMapping.java)：欄位對映持久化實體</li><li>[ValidationPolicy](../../src/main/java/com/example/demo/infra/persistence/entity/ValidationPolicy.java)：驗證規則策略實體</li></ul> |
+| **基礎設施持久化倉儲**<br>*(Persistence Repository)* | `com.example.demo.infra.persistence.repository` | <ul><li>[TemplateSheetMappingRepository](../../src/main/java/com/example/demo/infra/persistence/repository/TemplateSheetMappingRepository.java)：工作表對映 Spring Data JPA 倉儲</li><li>[TemplateFieldMappingRepository](../../src/main/java/com/example/demo/infra/persistence/repository/TemplateFieldMappingRepository.java)：欄位對映 Spring Data JPA 倉儲</li></ul> |
+| **客製驗證核心防腐層**<br>*(CV Normalizer Engine)* | `com.example.demo.infra.cv.normalizer` | <ul><li>[TemplateSheetNormalizer](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java)：Level 1 工作表防呆校驗與名稱正規化器</li><li>[TemplateHeaderNormalizer](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java)：Level 2 標題防呆校驗與屬性鍵值正規化器</li></ul> |
+| **基礎設施通用工具**<br>*(Infrastructure Util)* | `com.example.demo.infra.util` | <ul><li>[ExcelUtil](../../src/main/java/com/example/demo/infra/util/ExcelUtil.java)：提供 `readAllSheets(InputStream)` 動態載入所有工作表</li></ul> |
+| **基礎設施輸出適配器**<br>*(Outbound Adapter)* | `com.example.demo.infra.adapter` | <ul><li>[ExcelValidatorAdapter](../../src/main/java/com/example/demo/infra/adapter/ExcelValidatorAdapter.java)：實作 `ExcelValidatorPort`，協調整合雙層防腐管道與驗證核心</li></ul> |
+| **應用層例外與值物件**<br>*(Application Exception & VO)* | `com.example.demo.application` | <ul><li>[ExcelValidationException](../../src/main/java/com/example/demo/application/exception/ExcelValidationException.java)：結構化驗證例外</li><li>[ValidationError](../../src/main/java/com/example/demo/application/shared/vo/ValidationError.java)：Java 17 record 不可變錯誤快照</li></ul> |
 
 ---
 
@@ -58,36 +58,36 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client_Upload [表現層 / Client]
-        A["用戶端上傳 Excel 檔案<br>工作表: 【使用者名單】<br>標題: 【姓名】【年齡】【性別】【身分證字號】"]
+    subgraph Client_Upload ["表現層 / Client"]
+        A["用戶端上傳 Excel 檔案\n工作表: 【使用者名單】\n標題: 【姓名】【年齡】【性別】【身分證字號】"]
     end
 
-    subgraph Infrastructure_Adapter [基礎設施適配器 / ExcelValidatorAdapter]
-        B["ExcelUtil.readAllSheets(inputStream)<br>動態讀取工作簿全部工作表<br>產出 Raw Map: {'使用者名單': [Row1, Row2]}"]
-        
-        subgraph Level_1_ACL [Level 1 ACL: 工作表防腐層]
-            C["【TemplateSheetNormalizer】<br>1. 核對必備工作表 (isRequired == YesNo.Y)<br>2. 頁籤名稱正規化: '使用者名單' -> 'USER'"]
+    subgraph Infrastructure_Adapter ["基礎設施適配器 / ExcelValidatorAdapter"]
+        B["ExcelUtil.readAllSheets(inputStream)\n動態讀取工作簿全部工作表\n產出 Raw Map: {'使用者名單': [Row1, Row2]}"]
+
+        subgraph Level_1_ACL ["Level 1 ACL: 工作表防腐層"]
+            C["【TemplateSheetNormalizer】\n1. 核對必備工作表 (isRequired == YesNo.Y)\n2. 頁籤名稱正規化: '使用者名單' -> 'USER'"]
         end
-        
-        subgraph Level_2_ACL [Level 2 ACL: 欄位標題防腐層]
-            D["【TemplateHeaderNormalizer】<br>1. 核對各表必備標題 (isRequired == YesNo.Y)<br>2. 鍵值代碼正規化: '身分證字號' -> 'NATION_ID'"]
+
+        subgraph Level_2_ACL ["Level 2 ACL: 欄位標題防腐層"]
+            D["【TemplateHeaderNormalizer】\n1. 核對各表必備標題 (isRequired == YesNo.Y)\n2. 鍵值代碼正規化: '身分證字號' -> 'NATION_ID'"]
         end
     end
 
-    subgraph Infrastructure_Persistence [持久化資料庫 / Database]
-        E[("template_sheet_mapping 表<br>使用者名單 -> USER")]
-        F[("template_field_mapping 表<br>身分證字號 -> NATION_ID")]
-        G[("validation_policy 表<br>mapping_field_name: NATION_ID<br>SpEL 檢核身分證規則")]
+    subgraph Infrastructure_Persistence ["持久化資料庫 / Database"]
+        E[("template_sheet_mapping 表\n使用者名單 -> USER")]
+        F[("template_field_mapping 表\n身分證字號 -> NATION_ID")]
+        G[("validation_policy 表\nmapping_field_name: NATION_ID\nSpEL 檢核身分證規則")]
     end
 
-    subgraph Infrastructure_CV_Core [驗證引擎核心 / CV Engine]
-        H["ContextRoot 內部上下文環境<br>持有標準結構: <br>Sheet: 'USER'<br>Row: {'NAME':'王小明', 'NATION_ID':'A123456789'}"]
-        I["CustomValidator 規則計算引擎<br>以標準代碼執行 SpEL 運算與跨欄位/跨表比對"]
+    subgraph Infrastructure_CV_Core ["驗證引擎核心 / CV Engine"]
+        H["ContextRoot 內部上下文環境\n持有標準結構:\nSheet: 'USER'\nRow: {'NAME':'王小明', 'NATION_ID':'A123456789'}"]
+        I["CustomValidator 規則計算引擎\n以標準代碼執行 SpEL 運算與跨欄位/跨表比對"]
     end
 
-    subgraph Result_Or_Exception [出口狀態]
-        J1["校驗失敗 (Fail-Fast)<br>拋出 ExcelValidationException<br>(包含工作表/欄位/內容錯誤清單)"]
-        J2["校驗成功 (Success)<br>回傳乾淨的正規化資料集<br>下游一鍵轉入業務 DTO"]
+    subgraph Result_Or_Exception ["出口狀態"]
+        J1["校驗失敗 (Fail-Fast)\n拋出 ExcelValidationException\n(包含工作表/欄位/內容錯誤清單)"]
+        J2["校驗成功 (Success)\n回傳乾淨的正規化資料集\n下游一鍵轉入業務 DTO"]
     end
 
     A --> B
@@ -197,7 +197,7 @@ CREATE TABLE `template_sheet_mapping` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Excel 範本工作表客製對映定義表';
 ```
 
-#### JPA 實體：[TemplateSheetMapping.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/TemplateSheetMapping.java)
+#### JPA 實體：[TemplateSheetMapping.java](../../src/main/java/com/example/demo/infra/persistence/entity/TemplateSheetMapping.java)
 ```java
 @Entity
 @Getter
@@ -266,7 +266,7 @@ CREATE TABLE `template_field_mapping` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Excel 範本欄位客製對映定義表';
 ```
 
-#### JPA 實體：[TemplateFieldMapping.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/TemplateFieldMapping.java)
+#### JPA 實體：[TemplateFieldMapping.java](../../src/main/java/com/example/demo/infra/persistence/entity/TemplateFieldMapping.java)
 ```java
 @Entity
 @Getter
@@ -321,7 +321,7 @@ public class TemplateFieldMapping implements Serializable {
 ## 四、 核心處理機制與防腐演算法 (Core Mechanisms & Algorithms)
 
 ### 4.1 第一層防腐：工作表名稱正規化 (`TemplateSheetNormalizer`)
-元件檔案：[TemplateSheetNormalizer.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java)
+元件檔案：[TemplateSheetNormalizer.java](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java)
 
 #### 運作演算法
 1. **雙向別名字典建置 (Dual-Alias Dictionary Building)**：
@@ -333,11 +333,11 @@ public class TemplateFieldMapping implements Serializable {
 2. **工作表前置防呆校驗 (`validateRequiredSheets`)**：
    - 篩選所有 `isRequired == YesNo.Y` 的工作表對映定義。
    - 檢查用戶端上傳之工作表名稱集合（經首尾去除空白後），是否包含該工作表之 `displayName` 或 `sheetCode`。
-   - 若缺失，立即建立 [ValidationError](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/shared/vo/ValidationError.java)：
+   - 若缺失，立即建立 [ValidationError](../../src/main/java/com/example/demo/application/shared/vo/ValidationError.java)：
      ```text
      "範本 [USER_PROFILE] 缺少必要工作表：【使用者名單(USER)】"
      ```
-   - 若有任何必備工作表缺失，立即拋出 [ExcelValidationException](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/exception/ExcelValidationException.java)（ErrorCode: `SHEET_VALIDATION_FAILED`），中斷後續運算。
+   - 若有任何必備工作表缺失，立即拋出 [ExcelValidationException](../../src/main/java/com/example/demo/application/exception/ExcelValidationException.java)（ErrorCode: `SHEET_VALIDATION_FAILED`），中斷後續運算。
 3. **工作表名稱代碼轉換 (Normalization)**：
    - 將上傳之 `Map<ActualSheetName, List<RowMap>>` 的 Key 統一替換為對應的標準 `sheetCode`。
    - 產出結構：`Map<NormalizedSheetCode, List<RowMap>>`。
@@ -345,7 +345,7 @@ public class TemplateFieldMapping implements Serializable {
 ---
 
 ### 4.2 第二層防腐：標題與鍵值正規化 (`TemplateHeaderNormalizer`)
-元件檔案：[TemplateHeaderNormalizer.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java)
+元件檔案：[TemplateHeaderNormalizer.java](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java)
 
 #### 運作演算法
 1. **依工作表代碼分群對映定義**：
@@ -354,7 +354,7 @@ public class TemplateFieldMapping implements Serializable {
    - 針對有資料列的工作表，以第 0 列所有 Key 作為上傳的標題集合（`uploadedHeaders`）。
    - 走訪該表所有 `isRequired == YesNo.Y` 之欄位定義。
    - 檢查 `uploadedHeaders` 中是否包含 `displayName` 或 `fieldCode`。
-   - 若缺失，立即建立 [ValidationError](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/shared/vo/ValidationError.java)：
+   - 若缺失，立即建立 [ValidationError](../../src/main/java/com/example/demo/application/shared/vo/ValidationError.java)：
      ```text
      "SheetName : USER, 缺少必要欄位標題：【身分證字號(NATION_ID)】"
      ```
@@ -362,7 +362,7 @@ public class TemplateFieldMapping implements Serializable {
    - 對於每一筆資料列 `Map<RawHeader, CellValue>`，逐一比對標題字典。
    - 若符合 `displayName` 或 `fieldCode`，轉換為系統內部統一代碼（`fieldCode`）；未設定對映之欄位則保留原始標題作為 Fallback。
 4. **錯誤集結與阻斷 (Header Fail-Fast)**：
-   - 遍歷所有工作表後，若收集到任何必要欄位缺失錯誤，拋出 [ExcelValidationException](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/application/exception/ExcelValidationException.java)（ErrorCode: `HEADER_VALIDATION_FAILED`）。
+   - 遍歷所有工作表後，若收集到任何必要欄位缺失錯誤，拋出 [ExcelValidationException](../../src/main/java/com/example/demo/application/exception/ExcelValidationException.java)（ErrorCode: `HEADER_VALIDATION_FAILED`）。
 
 ---
 
@@ -370,13 +370,13 @@ public class TemplateFieldMapping implements Serializable {
 
 ```mermaid
 graph TD
-    A[上傳 Excel 串流] --> B{第一階段: 工作表檢核}
-    B -- 缺少必備工作表 --> C["拋出 ExcelValidationException<br>Code: SHEET_VALIDATION_FAILED<br>中斷流程，不解析標題與資料列"]
-    B -- 工作表齊全 --> D{第二階段: 標題檢核}
-    D -- 缺少必備標題 --> E["拋出 ExcelValidationException<br>Code: HEADER_VALIDATION_FAILED<br>中斷流程，不執行內容 SpEL 規則"]
-    D -- 標題齊全 --> F{第三階段: 資料內容檢核}
-    F -- 內容格式錯誤 --> G["拋出 ExcelValidationException<br>Code: VALIDATION_FAILED<br>回傳單元格定位錯誤訊息"]
-    F -- 檢核全部合規 --> H[驗證通過: 進入業務處理]
+    A["上傳 Excel 串流"] --> B{"第一階段: 工作表檢核"}
+    B -->|"缺少必備工作表"| C["拋出 ExcelValidationException\nCode: SHEET_VALIDATION_FAILED\n中斷流程，不解析標題與資料列"]
+    B -->|"工作表齊全"| D{"第二階段: 標題檢核"}
+    D -->|"缺少必備標題"| E["拋出 ExcelValidationException\nCode: HEADER_VALIDATION_FAILED\n中斷流程，不執行內容 SpEL 規則"]
+    D -->|"標題齊全"| F{"第三階段: 資料內容檢核"}
+    F -->|"內容格式錯誤"| G["拋出 ExcelValidationException\nCode: VALIDATION_FAILED\n回傳單元格定位錯誤訊息"]
+    F -->|"檢核全部合規"| H["驗證通過: 進入業務處理"]
 
     style C fill:#ffcccc,stroke:#ff0000
     style E fill:#ffcccc,stroke:#ff0000
@@ -388,7 +388,7 @@ graph TD
 
 ## 五、 適配器整合與驗證管線 (`ExcelValidatorAdapter`)
 
-元件檔案：[ExcelValidatorAdapter.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/adapter/ExcelValidatorAdapter.java)
+元件檔案：[ExcelValidatorAdapter.java](../../src/main/java/com/example/demo/infra/adapter/ExcelValidatorAdapter.java)
 
 ### 5.1 完整驗證處理管線 (Pipeline 7 步驟)
 
@@ -440,28 +440,28 @@ public void validateExcelData(String templateName, InputStream inputStream) {
 ```
 
 > **📌 錯誤訊息工作表名稱友善轉譯決策 (Context-level SheetName Binding)**：  
-> 當驗證核心 [CustomValidator](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/validator/CustomValidator.java) 在評估 SpEL 錯誤訊息範本（例如 `'SheetName : ' + #sheetName + ...'`）時，直接從 [ContextRoot](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/shared/context/ContextRoot.java) 中取用 `sheetDisplayNameMap` 將 `#sheetName` 綁定為外部友善顯示名稱（如「使用者名單」），保證 SpEL 原生渲染出友善錯誤訊息，避免於出口端進行脆弱的字串模糊替換。
+> 當驗證核心 [CustomValidator](../../src/main/java/com/example/demo/infra/cv/validator/CustomValidator.java) 在評估 SpEL 錯誤訊息範本（例如 `'SheetName : ' + #sheetName + ...'`）時，直接從 [ContextRoot](../../src/main/java/com/example/demo/infra/cv/shared/context/ContextRoot.java) 中取用 `sheetDisplayNameMap` 將 `#sheetName` 綁定為外部友善顯示名稱（如「使用者名單」），保證 SpEL 原生渲染出友善錯誤訊息，避免於出口端進行脆弱的字串模糊替換。
 
 
 ---
 
 ## 六、 測試策略與驗證情境 (Testing Strategy & Verification)
 
-本模組依照 [AGENTS.md](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/.agents/AGENTS.md) 規範，全數採用 **Gherkin BDD 語法（Feature, Scenario, Given-When-Then）** 撰寫測試規格與 Javadoc。
+本模組依照 [AGENTS.md](../../.agents/AGENTS.md) 規範，全數採用 **Gherkin BDD 語法（Feature, Scenario, Given-When-Then）** 撰寫測試規格與 Javadoc。
 
 ### 6.1 測試套件與案例覆蓋矩陣
 
 | 測試類別 | 測試案例方法 | Gherkin 驗證情境 | 預期結果 |
 | :--- | :--- | :--- | :--- |
-| **[TemplateSheetNormalizerTest](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizerTest.java)** | `testNormalize_withChineseDisplayNames_success` | **Scenario**: 上傳實體中文工作表名稱<br>**Given**: 範本設定 `使用者名單` $\rightarrow$ `USER`<br>**When**: 上傳含「使用者名單」之工作簿<br>**Then**: 工作表 Key 成功正規化為 `USER` | 驗證通過，回傳轉換後資料 |
+| **[TemplateSheetNormalizerTest](../../src/test/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizerTest.java)** | `testNormalize_withChineseDisplayNames_success` | **Scenario**: 上傳實體中文工作表名稱<br>**Given**: 範本設定 `使用者名單` $\rightarrow$ `USER`<br>**When**: 上傳含「使用者名單」之工作簿<br>**Then**: 工作表 Key 成功正規化為 `USER` | 驗證通過，回傳轉換後資料 |
 | | `testNormalize_withTechnicalSheetCodes_success` | **Scenario**: 上傳直接以技術代碼命名之工作表<br>**Given**: 包含 `USER` 頁籤<br>**When**: 執行正規化<br>**Then**: 雙向對照成功辨識並維持 `USER` | 驗證通過，向下相容 |
 | | `testNormalize_missingRequiredSheet_throwsException` | **Scenario**: 缺少必備工作表時快速失敗<br>**Given**: `USER` 標記為必備，上傳檔案缺漏該頁籤<br>**When**: 執行工作表校驗<br>**Then**: 拋出 `ExcelValidationException`，錯誤碼為 `SHEET_VALIDATION_FAILED` | 阻斷流程，包含友善中文錯誤提示 |
 | | `testNormalize_noMappingsConfigured_fallbackOriginal` | **Scenario**: 未設定對映時向下相容<br>**Given**: `sheetMappings` 為空清單<br>**When**: 執行正規化<br>**Then**: 原樣回傳上傳之原始工作表名稱 | 零破壞相容性 |
-| **[TemplateHeaderNormalizerTest](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizerTest.java)** | `testNormalize_withChineseHeaders_success` | **Scenario**: 上傳實體中文標題<br>**Given**: 設定 `身分證字號` $\rightarrow$ `NATION_ID`<br>**When**: 上傳含中文標題之列資料<br>**Then**: 資料列 Map 鍵值正規化為 `NATION_ID` | 驗證通過，鍵值替換成功 |
+| **[TemplateHeaderNormalizerTest](../../src/test/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizerTest.java)** | `testNormalize_withChineseHeaders_success` | **Scenario**: 上傳實體中文標題<br>**Given**: 設定 `身分證字號` $\rightarrow$ `NATION_ID`<br>**When**: 上傳含中文標題之列資料<br>**Then**: 資料列 Map 鍵值正規化為 `NATION_ID` | 驗證通過，鍵值替換成功 |
 | | `testNormalize_withTechnicalHeaders_success` | **Scenario**: 上傳技術代碼標題<br>**Given**: 上傳含 `NATION_ID` 或 `nation_id` 標題<br>**When**: 執行標題正規化<br>**Then**: 成功識別並標準化為內部代碼 | 驗證通過，英文代碼相容 |
 | | `testNormalize_missingRequiredHeaders_throwsException` | **Scenario**: 缺少必要欄位標題阻斷<br>**Given**: `NATION_ID` 為必備，上傳標題未包含<br>**When**: 執行標題防呆校驗<br>**Then**: 拋出 `ExcelValidationException`，錯誤碼為 `HEADER_VALIDATION_FAILED` | 阻斷流程，提示缺少身分證字號 |
 | | `testNormalize_emptyMappings_fallbackOriginal` | **Scenario**: 未配置欄位對映時維持原始 Map | 原樣回傳，相容舊版 |
-| **[ExcelValidatorAdapterTest](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/infra/adapter/ExcelValidatorAdapterTest.java)** | `validateExcelData_shouldPass_whenDataIsValid` | **Scenario**: 完整驗證管線端到端成功整合測試 | 流程全數執行完成，無例外 |
+| **[ExcelValidateServiceTest](../../src/test/java/com/example/demo/service/ExcelValidateServiceTest.java)** | `testValidateExcelData_withSheetDisplayName_shouldRenderFriendlyName` | **Scenario**: 配置 `sheetDisplayNameMap` 時，錯誤訊息 `#sheetName` 應渲染為友善中文名稱 | 錯誤訊息包含中文顯示名稱，流程驗證通過 |
 
 ### 6.2 測試執行成果
 執行命令：
@@ -523,24 +523,24 @@ public void validateExcelData(String templateName, InputStream inputStream) {
 
 | 檔案路徑 | 分層 (Layer) | 職責與用途說明 |
 | :--- | :--- | :--- |
-| [TemplateSheetMapping.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/TemplateSheetMapping.java) | `infra.persistence.entity` | 映射 `template_sheet_mapping` 表，定義工作表對映契約 |
-| [TemplateSheetMappingRepository.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/repository/TemplateSheetMappingRepository.java) | `infra.persistence.repository` | 工作表對映 Spring Data JPA 倉儲 |
-| [TemplateSheetNormalizer.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java) | `infra.cv.normalizer` | Level 1 ACL 工作表防腐器，執行工作表前置防呆與名稱正規化 |
-| [TemplateFieldMapping.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/entity/TemplateFieldMapping.java) | `infra.persistence.entity` | 映射 `template_field_mapping` 表，定義欄位標題對映契約 |
-| [TemplateFieldMappingRepository.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/persistence/repository/TemplateFieldMappingRepository.java) | `infra.persistence.repository` | 欄位標題對映 Spring Data JPA 倉儲 |
-| [TemplateHeaderNormalizer.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java) | `infra.cv.normalizer` | Level 2 ACL 標題防腐器，執行標題前置防呆與鍵值正規化 |
-| [ExcelUtil.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/util/ExcelUtil.java) | `infra.util` | 提供 `readAllSheets(InputStream)` 動態解析工作簿多工作表 |
-| [ExcelValidatorAdapter.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/infra/adapter/ExcelValidatorAdapter.java) | `infra.adapter` | 串接 Level 1 與 Level 2 防腐層並驅動客製驗證核心 |
-| [TemplateSheetMappingController.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/TemplateSheetMappingController.java) | `iface.rest` | 工作表對映 REST 控制器 (支援 OpenAPI 3.0 CRUD 端點) |
-| [TemplateFieldMappingController.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/TemplateFieldMappingController.java) | `iface.rest` | 欄位對映 REST 控制器 (支援 OpenAPI 3.0 CRUD 端點) |
-| [UploadController.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/UploadController.java) | `iface.rest` | 範本檔案上傳控制器 (含 PR_IMPORT Swagger 預設範例與 HTTP 422 檢核回應) |
-| [OpenApiConfig.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/config/OpenApiConfig.java) | `config` | SpringDoc OpenAPI 3.0 全域中繼規格配置 |
-| [WebConfig.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/config/WebConfig.java) | `config` | 表現層 Web 轉換器配置，相容 Swagger UI Multipart 傳輸 |
-| [sql/init-schema.sql](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/sql/init-schema.sql) | `sql/` | 包含 `template_sheet_mapping` 與 `template_field_mapping` 之 DDL 與測試資料 |
-| [sql/pr-import-init.sql](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/sql/pr-import-init.sql) | `sql/` | PR 請購單匯入範本專屬 DDL 與對映/檢核策略設定腳本 |
-| [TemplateSheetNormalizerTest.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizerTest.java) | `src/test/java` | 工作表防腐層單元測試 (含完整 Gherkin BDD 規格說明) |
-| [TemplateHeaderNormalizerTest.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizerTest.java) | `src/test/java` | 標題防腐層單元測試 (含完整 Gherkin BDD 規格說明) |
-| [PrImportValidateTest.java](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/test/java/com/example/demo/service/PrImportValidateTest.java) | `src/test/java` | PR Import 端到端情境檢核測試套件 |
+| [TemplateSheetMapping.java](../../src/main/java/com/example/demo/infra/persistence/entity/TemplateSheetMapping.java) | `infra.persistence.entity` | 映射 `template_sheet_mapping` 表，定義工作表對映契約 |
+| [TemplateSheetMappingRepository.java](../../src/main/java/com/example/demo/infra/persistence/repository/TemplateSheetMappingRepository.java) | `infra.persistence.repository` | 工作表對映 Spring Data JPA 倉儲 |
+| [TemplateSheetNormalizer.java](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizer.java) | `infra.cv.normalizer` | Level 1 ACL 工作表防腐器，執行工作表前置防呆與名稱正規化 |
+| [TemplateFieldMapping.java](../../src/main/java/com/example/demo/infra/persistence/entity/TemplateFieldMapping.java) | `infra.persistence.entity` | 映射 `template_field_mapping` 表，定義欄位標題對映契約 |
+| [TemplateFieldMappingRepository.java](../../src/main/java/com/example/demo/infra/persistence/repository/TemplateFieldMappingRepository.java) | `infra.persistence.repository` | 欄位標題對映 Spring Data JPA 倉儲 |
+| [TemplateHeaderNormalizer.java](../../src/main/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizer.java) | `infra.cv.normalizer` | Level 2 ACL 標題防腐器，執行標題前置防呆與鍵值正規化 |
+| [ExcelUtil.java](../../src/main/java/com/example/demo/infra/util/ExcelUtil.java) | `infra.util` | 提供 `readAllSheets(InputStream)` 動態解析工作簿多工作表 |
+| [ExcelValidatorAdapter.java](../../src/main/java/com/example/demo/infra/adapter/ExcelValidatorAdapter.java) | `infra.adapter` | 串接 Level 1 與 Level 2 防腐層並驅動客製驗證核心 |
+| [TemplateSheetMappingController.java](../../src/main/java/com/example/demo/iface/rest/TemplateSheetMappingController.java) | `iface.rest` | 工作表對映 REST 控制器 (支援 OpenAPI 3.0 CRUD 端點) |
+| [TemplateFieldMappingController.java](../../src/main/java/com/example/demo/iface/rest/TemplateFieldMappingController.java) | `iface.rest` | 欄位對映 REST 控制器 (支援 OpenAPI 3.0 CRUD 端點) |
+| [UploadController.java](../../src/main/java/com/example/demo/iface/rest/UploadController.java) | `iface.rest` | 範本檔案上傳控制器 (含 PR_IMPORT Swagger 預設範例與 HTTP 422 檢核回應) |
+| [OpenApiConfig.java](../../src/main/java/com/example/demo/config/OpenApiConfig.java) | `config` | SpringDoc OpenAPI 3.0 全域中繼規格配置 |
+| [WebConfig.java](../../src/main/java/com/example/demo/config/WebConfig.java) | `config` | 表現層 Web 轉換器配置，相容 Swagger UI Multipart 傳輸 |
+| [sql/init-schema.sql](../../sql/init-schema.sql) | `sql/` | 包含 `template_sheet_mapping` 與 `template_field_mapping` 之 DDL 與測試資料 |
+| [sql/pr-import-init.sql](../../sql/pr-import-init.sql) | `sql/` | PR 請購單匯入範本專屬 DDL 與對映/檢核策略設定腳本 |
+| [TemplateSheetNormalizerTest.java](../../src/test/java/com/example/demo/infra/cv/normalizer/TemplateSheetNormalizerTest.java) | `src/test/java` | 工作表防腐層單元測試 (含完整 Gherkin BDD 規格說明) |
+| [TemplateHeaderNormalizerTest.java](../../src/test/java/com/example/demo/infra/cv/normalizer/TemplateHeaderNormalizerTest.java) | `src/test/java` | 標題防腐層單元測試 (含完整 Gherkin BDD 規格說明) |
+| [PrImportValidateTest.java](../../src/test/java/com/example/demo/service/PrImportValidateTest.java) | `src/test/java` | PR Import 端到端情境檢核測試套件 |
 
 ---
 
@@ -553,26 +553,26 @@ public void validateExcelData(String templateName, InputStream inputStream) {
 - **OpenAPI 3.0 JSON 規格**：`http://localhost:8080/v3/api-docs`
 
 ### 9.2 控制器分群與標註架構
-各 REST 控制器均依循 [AGENTS.md](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/.agents/AGENTS.md) 輸入適配器規範，標註清晰的 `@Tag`、`@Operation`、`@Parameter` 與 `@ApiResponses`：
+各 REST 控制器均依循 [AGENTS.md](../../.agents/AGENTS.md) 輸入適配器規範，標註清晰的 `@Tag`、`@Operation`、`@Parameter` 與 `@ApiResponses`：
 
-1. **範本上傳檢核 API ([UploadController](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/UploadController.java))**：
+1. **範本上傳檢核 API ([UploadController](../../src/main/java/com/example/demo/iface/rest/UploadController.java))**：
    - 包含 `@Operation(summary = "上傳並校驗 Excel 範本檔案")`。
    - `resource` 參數透過 `@ExampleObject` 預設綁定 `PR_IMPORT` 完整 JSON 範例。
    - 清楚定義 `@ApiResponse`：`200 OK` (成功)、`400 BAD_REQUEST` (參數不合規) 與 `422 UNPROCESSABLE_ENTITY` (Excel 業務檢核失敗)。
-2. **範本工作表對映管理 API ([TemplateSheetMappingController](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/TemplateSheetMappingController.java))**：
+2. **範本工作表對映管理 API ([TemplateSheetMappingController](../../src/main/java/com/example/demo/iface/rest/TemplateSheetMappingController.java))**：
    - 提供工作表對映之建立 (`POST`)、更新 (`PUT`)、單筆查詢 (`GET /{id}`)、清單查詢 (`GET`) 與刪除 (`DELETE /{id}`) 等完整生命週期端點。
-3. **範本欄位對映管理 API ([TemplateFieldMappingController](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/rest/TemplateFieldMappingController.java))**：
+3. **範本欄位對映管理 API ([TemplateFieldMappingController](../../src/main/java/com/example/demo/iface/rest/TemplateFieldMappingController.java))**：
    - 提供欄位標題對映之建立 (`POST`)、更新 (`PUT`)、單筆查詢 (`GET /{id}`)、清單查詢 (`GET`) 與刪除 (`DELETE /{id}`) 等完整生命週期端點。
 
 ### 9.3 表現層資源純資料載體 (`resource/`) 之 `@Schema` 註解規範
 所有請求資源（`in/`）與回應資源（`out/`）均已加上 `@Schema` 類別說明與屬性範例：
 
 * **請求載體 (Inbound)**：
-  - [UploadTemplateResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/in/UploadTemplateResource.java)：包含完整的 `PR_IMPORT` 預設值與各欄位用途說明。
-  - [CreateTemplateSheetMappingResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/in/CreateTemplateSheetMappingResource.java) / [UpdateTemplateSheetMappingResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/in/UpdateTemplateSheetMappingResource.java)
-  - [CreateTemplateFieldMappingResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/in/CreateTemplateFieldMappingResource.java) / [UpdateTemplateFieldMappingResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/in/UpdateTemplateFieldMappingResource.java)
+  - [UploadTemplateResource](../../src/main/java/com/example/demo/iface/resource/in/UploadTemplateResource.java)：包含完整的 `PR_IMPORT` 預設值與各欄位用途說明。
+  - [CreateTemplateSheetMappingResource](../../src/main/java/com/example/demo/iface/resource/in/CreateTemplateSheetMappingResource.java) / [UpdateTemplateSheetMappingResource](../../src/main/java/com/example/demo/iface/resource/in/UpdateTemplateSheetMappingResource.java)
+  - [CreateTemplateFieldMappingResource](../../src/main/java/com/example/demo/iface/resource/in/CreateTemplateFieldMappingResource.java) / [UpdateTemplateFieldMappingResource](../../src/main/java/com/example/demo/iface/resource/in/UpdateTemplateFieldMappingResource.java)
 * **回應載體 (Outbound)**：
-  - [BaseExceptionsResponse](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/out/BaseExceptionsResponse.java)：標註 `code` (`VALIDATE_FAILED`) 與批次檢核錯誤清單格式。
-  - [BaseExceptionResponse](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/out/BaseExceptionResponse.java)：標註單筆例外代碼與提示文字。
-  - [TemplateUploadedResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/out/TemplateUploadedResource.java)：標註 `200` 與 `上傳成功` 結構。
-  - [TemplateSheetMappingCreatedResource](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/src/main/java/com/example/demo/iface/resource/out/TemplateSheetMappingCreatedResource.java) 等 10 個 CRUD 回應資源，均帶有時間戳記與識別碼範例。
+  - [BaseExceptionsResponse](../../src/main/java/com/example/demo/iface/resource/out/BaseExceptionsResponse.java)：標註 `code` (`VALIDATE_FAILED`) 與批次檢核錯誤清單格式。
+  - [BaseExceptionResponse](../../src/main/java/com/example/demo/iface/resource/out/BaseExceptionResponse.java)：標註單筆例外代碼與提示文字。
+  - [TemplateUploadedResource](../../src/main/java/com/example/demo/iface/resource/out/TemplateUploadedResource.java)：標註 `200` 與 `上傳成功` 結構。
+  - [TemplateSheetMappingCreatedResource](../../src/main/java/com/example/demo/iface/resource/out/TemplateSheetMappingCreatedResource.java) 等 10 個 CRUD 回應資源，均帶有時間戳記與識別碼範例。
